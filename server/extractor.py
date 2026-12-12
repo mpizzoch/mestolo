@@ -4,7 +4,7 @@ import os
 
 import anthropic
 
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
 
 client = anthropic.AsyncAnthropic()  # legge ANTHROPIC_API_KEY
 
@@ -69,11 +69,9 @@ class ExtractionError(Exception):
 
 
 async def extract_recipe(text: str) -> dict:
-    response = await client.beta.messages.create(
+    response = await client.messages.create(
         model=MODEL,
         max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
         output_config={
             "effort": "low",
             "format": {"type": "json_schema", "schema": RECIPE_SCHEMA},

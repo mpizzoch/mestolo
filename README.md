@@ -42,7 +42,7 @@ Nota: sul piano gratuito di Render il server si "addormenta" dopo un po' di inat
 |---|---|---|
 | `ANTHROPIC_API_KEY` | — | obbligatoria |
 | `APP_TOKEN` | vuoto | se impostato, l'app deve inviarlo (Impostazioni ⚙) |
-| `CLAUDE_MODEL` | `claude-opus-5-5` | `claude-haiku-5-5` costa circa 40 volte meno ed è di solito sufficiente per questo compito |
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | circa 0,001 $ a ricetta; `claude-opus-5-5` è più accurato ma costa circa 40 volte di più |
 
 ## Limiti noti
 
