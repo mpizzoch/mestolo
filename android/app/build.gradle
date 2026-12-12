@@ -38,7 +38,8 @@ android {
             minifyEnabled false
             // Senza chiave (secret mancante) firma con la chiave di debug: funziona, ma gli aggiornamenti
             // richiederebbero di disinstallare l'app.
-            signingConfig (keystoreFile && new File(keystoreFile).exists()) ? signingConfigs.release : signingConfigs.debug
+            def hasKey = keystoreFile && new File(keystoreFile).exists()
+            signingConfig = hasKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 
