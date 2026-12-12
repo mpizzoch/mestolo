@@ -20,6 +20,8 @@ app = FastAPI(title="Ricettario")
 class ExtractIn(BaseModel):
     url: str | None = None
     text: str | None = None
+    image: str | None = None
+    fetch: bool = True  # False: il testo è già stato letto (es. dall'app Android)
 
 
 @app.post("/api/extract")
@@ -30,9 +32,9 @@ async def api_extract(body: ExtractIn, request: Request):
         raise HTTPException(401, f"Errore: {msg}. Inseriscilo in Impostazioni ⚙ (lo stesso APP_TOKEN impostato su Render).")
 
     url = body.url or find_url(body.text or "")
-    source = {"text": "", "image": None, "author": None, "source_url": url}
+    source = {"text": "", "image": body.image, "author": None, "source_url": url}
 
-    if url:
+    if url and body.fetch:
         try:
             source = await fetch_source(url)
         except FetchError as e:

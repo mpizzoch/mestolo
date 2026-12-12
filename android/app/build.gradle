@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+def keystoreFile = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace 'app.mestolo'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.mestolo"
+        minSdk 24
+        targetSdk 35
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+        // Indirizzo del server su Render
+        buildConfigField "String", "SERVER_URL", "\"https://mestolo-2dr5.onrender.com\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            if (keystoreFile && new File(keystoreFile).exists()) {
+                storeFile file(keystoreFile)
+                storeType "pkcs12"
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "mestolo"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Senza chiave (secret mancante) firma con la chiave di debug: funziona, ma gli aggiornamenti
+            // richiederebbero di disinstallare l'app.
+            signingConfig (keystoreFile && new File(keystoreFile).exists()) ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

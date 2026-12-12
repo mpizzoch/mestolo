@@ -49,3 +49,17 @@ Nota: sul piano gratuito di Render il server si "addormenta" dopo un po' di inat
 - Instagram non ha un'API pubblica per leggere i post altrui. La lettura del link può smettere di funzionare se Instagram cambia le pagine o blocca il server. In quel caso l'app mostra un errore e puoi incollare la didascalia a mano.
 - Le ricette dette solo a voce nei Reel (senza testo nella didascalia) non vengono ancora lette. Il prossimo passo sarebbe trascrivere l'audio.
 - Le immagini sono link ai server di Instagram e possono scadere dopo qualche giorno.
+
+## App Android (APK)
+
+La cartella `android/` contiene un'app Android nativa (Java, senza librerie esterne):
+
+- mostra il ricettario caricato dal server su Render;
+- compare nel menu **Condividi** per link e testo;
+- per i post Instagram apre il post in una finestra interna nascosta, che usa **il tuo accesso a Instagram** fatto nell'app (Impostazioni ⚙ → Accedi a Instagram), e ne legge il testo. Il testo va poi al server per l'estrazione.
+
+L'APK viene compilato da GitHub Actions (`.github/workflows/android.yml`) a ogni modifica di `android/` e pubblicato nelle **Releases** del repository.
+
+Per firmare sempre con la stessa chiave (necessario per aggiornare l'app senza disinstallarla) servono due secret del repository: `KEYSTORE_B64` e `KEYSTORE_PASSWORD`. Senza i secret l'APK viene compilato ma non pubblicato.
+
+⚠️ Leggere i contenuti di Instagram in modo automatico è contro le sue regole d'uso, anche con il proprio account. Per un uso personale il rischio è basso, ma Instagram può limitare l'account.

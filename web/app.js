@@ -39,28 +39,32 @@ function setTab(tab) {
 const ingText = (i) => [i.quantity, i.unit, i.name].filter(Boolean).join(" ");
 
 // ---------- chiamata al server ----------
-async function extract({ url, text }) {
+async function extract({ url, text, image = null, fetchPage = true }) {
   const { server, token } = settings();
   const base = (server || "").replace(/\/$/, "");
   const res = await fetch(base + "/api/extract", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { "X-App-Token": token } : {}) },
-    body: JSON.stringify({ url: url || null, text: text || null }),
+    body: JSON.stringify({ url: url || null, text: text || null, image, fetch: fetchPage }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || `Errore ${res.status}`);
   return data;
 }
 
-async function importRecipe(input) {
+function showLoading(url, label = "Estraggo ingredienti e passaggi") {
   setTab("add");
   setHeader("Sto leggendo la ricetta…");
   view.innerHTML = `
     <div class="loading">
       <div class="spinner"></div>
-      <p><strong>Estraggo ingredienti e passaggi</strong></p>
-      <p class="hint">${esc(input.url || "").slice(0, 80)}</p>
+      <p><strong>${esc(label)}</strong></p>
+      <p class="hint">${esc(url || "").slice(0, 80)}</p>
     </div>`;
+}
+
+async function importRecipe(input) {
+  showLoading(input.url);
   try {
     const r = await extract(input);
     const existing = recipes();
@@ -247,6 +251,10 @@ function renderSettings() {
     <label class="field" for="token">Codice di accesso (APP_TOKEN)</label>
     <input type="password" id="token" value="${esc(s.token)}" placeholder="Solo se l'hai impostato sul server">
     <p class="hint">Le ricette restano salvate su questo telefono.</p>
+    ${window.MestoloAndroid ? `
+      <label class="field">Instagram</label>
+      <p class="hint">Per leggere i post serve l'accesso al tuo account Instagram (una volta sola).</p>
+      <div class="row"><button class="btn secondary block" id="ig-login">Accedi a Instagram</button></div>` : ""}
     <div class="row"><button class="btn block" id="save">Salva</button></div>
     <div class="row">
       <button class="btn secondary" id="export">Esporta ricette</button>
@@ -263,6 +271,7 @@ function renderSettings() {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "ricette-mestolo.json" });
     a.click();
   };
+  if ($("#ig-login")) $("#ig-login").onclick = () => window.MestoloAndroid.openInstagramLogin();
   $("#import").onclick = () => $("#file").click();
   $("#file").onchange = async (e) => {
     try {
@@ -293,6 +302,14 @@ $("#tabbar").addEventListener("click", (e) => {
 $("#back").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
 $("#settings-btn").onclick = () => (location.hash = "#/settings");
 window.addEventListener("hashchange", route);
+
+// ---------- ponte con l'app Android (APK) ----------
+window.mestoloNative = {
+  loading: (url) => showLoading(url, "Leggo il post da Instagram"),
+  import: (url, text, image, fetchPage) => importRecipe({ url, text, image, fetchPage }),
+  error: (url, msg) => renderAdd({ error: msg, url }),
+};
+window.dispatchEvent(new Event("mestolo-ready"));
 
 // ---------- arrivo da "Condividi" (Android share target) ----------
 const params = new URLSearchParams(location.search);
