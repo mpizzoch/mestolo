@@ -12,7 +12,7 @@ from extractor import ExtractionError, extract_recipe
 from instagram import FetchError, fetch_source, find_url
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-APP_TOKEN = os.environ.get("APP_TOKEN", "")  # opzionale: protegge l'API se il server è pubblico
+APP_TOKEN = os.environ.get("APP_TOKEN", "").strip()  # opzionale: protegge l'API se il server è pubblico
 
 app = FastAPI(title="Ricettario")
 
@@ -24,8 +24,10 @@ class ExtractIn(BaseModel):
 
 @app.post("/api/extract")
 async def api_extract(body: ExtractIn, request: Request):
-    if APP_TOKEN and request.headers.get("x-app-token") != APP_TOKEN:
-        raise HTTPException(401, "Token mancante o errato")
+    sent = (request.headers.get("x-app-token") or "").strip()
+    if APP_TOKEN and sent != APP_TOKEN:
+        msg = "manca il codice di accesso" if not sent else "il codice di accesso non è corretto"
+        raise HTTPException(401, f"Errore: {msg}. Inseriscilo in Impostazioni ⚙ (lo stesso APP_TOKEN impostato su Render).")
 
     url = body.url or find_url(body.text or "")
     source = {"text": "", "image": None, "author": None, "source_url": url}
